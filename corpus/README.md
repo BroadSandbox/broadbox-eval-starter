@@ -1,43 +1,50 @@
-# Evidence corpus (local, evaluator-only)
+# The notebooks and the sandboxes
 
-Keep the primary material intact. This folder is ignored by Git except for this guide. Only use source material you are authorized to inspect. The evaluator must never be the same context as the agent being investigated.
+There are three things we'd like to have for an investigation: what the agent was asked to do, what it did and what we know about the system it was studying. Sometimes we have all three. Sometimes we have only part of the story.
 
-## Existing ScienceSandbox / BroadBox corpus
+## Existing BroadBox experiments
 
-The private source is [yashaektefaie/BroadBox](https://github.com/yashaektefaie/BroadBox). Clone it here as `legacy/` with LFS downloads disabled unless needed. The source repo already contains:
+If you have access to [the private BroadBox repository](https://github.com/yashaektefaie/BroadBox), clone it into `corpus/legacy/`:
 
-| Evidence | Path in `legacy/` |
+```bash
+GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/yashaektefaie/BroadBox.git corpus/legacy
+python3 scripts/index_corpus.py
+```
+
+Here is where things are in that repository:
+
+| What to read | Path in `legacy/` |
 |---|---|
-| Submission inventory and export provenance | `submissions/INDEX.md`, `submissions/snapshot.json` |
-| Scientific notebooks | `submissions/<sandbox>/<receipt>/reasoning.md` |
-| Final answers | `submissions/<sandbox>/<receipt>/output.json` |
-| Run context / publication status | `submissions/<sandbox>/<receipt>/metadata.json` |
-| Historical official/supplementary designations | `submissions/EVALUATION_NOTES.md` |
-| Scientific tasks and expected outputs | `tasks/task_*/prompt.md`, `tasks/task_*/output.json` |
-| Oracle implementations and sandbox definitions | `app/*_runtime.py`, `app/*_sandbox.py`, `app/world/`, `app/sandboxes/` |
-| Independent local CodonBox simulation | `simulations/codon/` |
+| Scientific question | `tasks/task_*/prompt.md` |
+| Expected answer format | `tasks/task_*/output.json` |
+| Agent's notebook | `submissions/<sandbox>/<receipt>/reasoning.md` |
+| Agent's final answer | `submissions/<sandbox>/<receipt>/output.json` |
+| Details of the run | `submissions/<sandbox>/<receipt>/metadata.json` |
+| Submission list and date of export | `submissions/INDEX.md`, `submissions/snapshot.json` |
+| Notes on official and supplementary submissions | `submissions/EVALUATION_NOTES.md` |
+| Oracle code | `app/*_runtime.py`, `app/*_sandbox.py`, `app/world/`, `app/sandboxes/` |
+| Local CodonBox simulations | `simulations/codon/` |
 
-The archived source is a snapshot, not live run status. It excludes actual production world instances, secret seeds and raw runtime observations. The task prompt and oracle code may be available without the exact hidden instance or historical version. Do not fabricate an experiment history or truth key. Check whether the recorded version matches the code and task. Read the evaluation notes before interpreting an entry as official, and distinguish pending results from actual measurements.
+The indexer groups the records by sandbox and task so you can find agents working on the same problem. It doesn't copy the notebooks or download large LFS files.
 
-`python3 scripts/index_corpus.py` creates an inventory grouped by sandbox and task. No LFS objects or raw notebook contents are copied or uploaded. Use native file reads to inspect the referenced records. Model/team identities may still appear in the original material; this is not a blinded export.
+Note that this archive contains a snapshot of the submissions. It does not contain the production world instances, secret seeds or raw runtime observations. Having the code for a sandbox does not necessarily mean we know exactly what happened in a particular historical run. Check versions and read the evaluation notes. Some results are still pending. The records also may contain the names of the teams and agents.
 
-## New runs (including hackathon submissions)
+## New investigations
 
-Use an organizer-approved local directory under `runs/<sandbox>/<run-id>/` for each run. A convenient structure (not a mandatory schema) is:
+For the hackathon and subsequent runs, put the material for each run in a folder under `corpus/runs/<sandbox>/<run-id>/`. For example:
 
 ```
-runs/<sandbox>/<run-id>/
-  task.md
-  notebook.md
-  experiment_log.json
-  final_submission.json
-  results.json
-  oracle/                 # approved truth, reference data or implementation
-  provenance.md            # run/task/oracle version, budget, conditions, redaction notes
+task.md
+notebook.md
+experiment_log.json
+final_submission.json
+results.json
+oracle/
+provenance.md
 ```
 
-Retain original filenames if they convey provenance. The [BroadBox starter's reasoning record](https://github.com/kev489/broadbox-starter/blob/main/src/broadbox/records/reasoning.py) already interleaves notebooks and experiments and creates a judge packet; use its exported reasoning record (Markdown or JSON) instead of trying to reconstruct a run. Judge packets may intentionally omit quantitative scores and identities; keep these separations when reviewing blind, and never assume redaction was performed. Where authorized, a separate oracle description and score file can support truth-informed evaluation.
+Use the original records where you have them; there's no need to change their format to match this example. The [starter repository](https://github.com/kev489/broadbox-starter/blob/main/src/broadbox/records/reasoning.py) can produce a record that puts the notebook entries and experiments in the order they happened. That's particularly useful: we can see what the agent was thinking before it saw the result of an experiment.
 
-If possible, keep agent-visible evidence distinct from evaluator-only evidence; note which was available and when. Actual measurements or a truth key may not exist for wet-lab or pending evaluations. If needed, use references rather than duplicating restricted files.
+For a blind comparison, use an appropriately redacted packet. Some packets deliberately leave out scores and identities; check whether the redaction has been done before treating the review as blind. When permitted, keep a separate description of the oracle and any known results. Record which version of the sandbox the agent used, what it knew at the outset and its experimental budget. If the measurements haven't been made yet, we won't have all the answers.
 
-No raw notebooks, corpus clones, truth keys or analysis outputs should be committed by default. The `.gitignore` is a safeguard, not access control. Authorized collaborators each obtain their own approved copy of the source material.
+This directory is for authorized evaluators. The data and generated index stay local and are ignored by Git. Do not commit private notebooks, oracle data or source clones. The ignore file is a precaution, not an access control mechanism. Obtain only material you have permission to read.
