@@ -1,0 +1,9 @@
+/corpus/*
+!/corpus/README.md
+/analyses/*
+!/analyses/README.md
+.env
+.env.*
+__pycache__/
+*.pyc
+.DS_Store
