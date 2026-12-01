@@ -10,6 +10,8 @@ The nice thing about a science sandbox is that, in many cases, we know the rules
 
 How should we go about evaluating this? We don't know yet. That's part of the science we want to do here.
 
+We also want to use what we learn to build better agents. If several agents make the same mistake, can we figure out why? Can we build an agent that avoids that mistake, and design an experiment to find out whether we've succeeded?
+
 ## Getting started
 
 Clone this repository and open it with an AI coding agent. The agent should read [AGENTS.md](AGENTS.md) and have access to the notebooks and the corresponding sandboxes. You can ask it a specific scientific question or have it read the notebooks and see what it finds interesting.
